@@ -6,9 +6,9 @@
   中途中断可随时重跑，不会重复拉取已入库的股票。
 - 小批慢速：每批 batch_size 只，批间暂停 pause 秒；每只请求后 sleep 秒，避免触发接口风控。
 - 失败不中断：单只失败记录到失败清单，继续下一只；失败股票下次运行自动重试。
-- 进度落盘：_backfill_kline.log 记录每只结果，_backfill_progress.json 记录进度。
+- 进度落盘：logs/_backfill_kline.log 记录每只结果，logs/_backfill_progress.json 记录进度。
 - 看门狗（--watchdog-sec）：baostock/远程库偶发挂起（曾单只拉取卡 80 分钟），
-  超时后强制退出进程（code=86），配合 _backfill_kline_supervisor.py 自动重启续跑，
+  超时后强制退出进程（code=86），配合 backfill_kline_supervisor.py 自动重启续跑，
   避免整夜零进度。每次重启进程状态全新（数据库连接池/baostock 会话重置）。
 """
 import argparse
@@ -19,15 +19,21 @@ import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
 from data.fetcher import DataFetcher
 from config.settings import DataSourceConfig
 
-LOG_FILE = "_backfill_kline.log"
-PROGRESS_FILE = "_backfill_progress.json"
-FAILED_FILE = "_backfill_failed.json"
+LOG_DIR = ROOT / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+LOG_FILE = str(LOG_DIR / "_backfill_kline.log")
+PROGRESS_FILE = str(LOG_DIR / "_backfill_progress.json")
+FAILED_FILE = str(LOG_DIR / "_backfill_failed.json")
 
 fetcher = DataFetcher(DataSourceConfig(source="baostock"), merge_fund_flow=False)
 

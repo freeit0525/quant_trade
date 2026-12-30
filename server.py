@@ -86,7 +86,7 @@ class QuantHandler(SimpleHTTPRequestHandler):
     """静态文件 + 数据API 处理器"""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
+        super().__init__(*args, directory=str(ROOT / "web"), **kwargs)
 
     # ---------- 路由 ----------
 

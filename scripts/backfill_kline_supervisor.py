@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""资金流补齐任务监督进程：工作进程被看门狗（单只拉取超时）强制退出后自动重启续跑
+"""K 线补齐任务监督进程：工作进程被看门狗（单只拉取超时）强制退出后自动重启续跑
 
-用法（透传 _backfill_fund_flow.py 的全部参数）：
-  python _backfill_fund_flow_supervisor.py --sleep 1.0 --retries 2 --watchdog-sec 480
+用法（透传 backfill_kline_batch.py 的全部参数，在项目根目录执行）：
+  python scripts/backfill_kline_supervisor.py --batch-size 100 --pause 30 --sleep 0.8 --watchdog-sec 480
 
 - 工作进程正常结束（全部补齐或达到 --limit）→ 监督进程退出
 - 工作进程被看门狗杀死（退出码 86）→ 等待后自动重启（断点续传，进程状态全新）
@@ -14,18 +14,21 @@ import subprocess
 import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-LOG_FILE = "_backfill_ff.log"
+BASE_DIR = Path(__file__).resolve().parent
+ROOT = BASE_DIR.parent
+LOG_FILE = ROOT / "logs" / "_backfill_kline.log"
+LOG_FILE.parent.mkdir(exist_ok=True)
 WATCHDOG_EXIT = 86
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def log(msg: str):
     line = f"[{datetime.now().strftime('%H:%M:%S')}] [supervisor] {msg}"
     print(line, flush=True)
-    with open(os.path.join(BASE_DIR, LOG_FILE), "a", encoding="utf-8") as f:
+    with open(LOG_FILE, "a", encoding="utf-8") as f:
         f.write(line + "\n")
 
 
@@ -33,9 +36,9 @@ def main():
     args = sys.argv[1:]
     restart_count = 0
     while True:
-        cmd = [sys.executable, "_backfill_fund_flow.py"] + args
+        cmd = [sys.executable, str(BASE_DIR / "backfill_kline_batch.py")] + args
         log(f"启动工作进程（连续重启 {restart_count} 次）: {' '.join(cmd)}")
-        proc = subprocess.run(cmd, cwd=BASE_DIR)
+        proc = subprocess.run(cmd, cwd=str(ROOT))
         code = proc.returncode
         if code != WATCHDOG_EXIT:
             log(f"工作进程结束（code={code}），监督进程退出")

@@ -6,7 +6,7 @@
 保证库中近期资金流为东财口径。东财接口被风控时会快速失败跳过，
 可等风控缓解后重跑（断点续传：已成功股票记入进度文件，跳过）。
 - 看门狗（--watchdog-sec）：东财请求/远程库偶发挂起，单只超时后强制退出进程
-  （code=86），配合 _backfill_fund_flow_supervisor.py 自动重启续跑，避免整夜零进度。
+  （code=86），配合 backfill_fund_flow_supervisor.py 自动重启续跑，避免整夜零进度。
 """
 import argparse
 import io
@@ -16,15 +16,21 @@ import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
 from data.fetcher import DataFetcher
 from database.db import db_cursor
 
-LOG_FILE = "_backfill_ff.log"
-PROGRESS_FILE = "_backfill_ff_progress.json"
-FAILED_FILE = "_backfill_ff_failed.json"
+LOG_DIR = ROOT / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+LOG_FILE = str(LOG_DIR / "_backfill_ff.log")
+PROGRESS_FILE = str(LOG_DIR / "_backfill_ff_progress.json")
+FAILED_FILE = str(LOG_DIR / "_backfill_ff_failed.json")
 FLOW_COLS = ["main_net_inflow", "super_large_net_inflow",
              "large_net_inflow", "medium_net_inflow", "small_net_inflow"]
 

@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """每日增量同步全库股票最新交易日 K 线（历史已补齐，每天只拉新缺口）
 
-用法（建议收盘后运行，如每天 17:30）：
-  python _daily_sync_kline.py [--sleep 0.5] [--batch-size 200] [--pause 10]
-                              [--watchdog-sec 480] [--force-today] [--limit 100]
+用法（建议收盘后运行，如每天 17:30，在项目根目录执行）：
+  python scripts/daily_sync_kline.py [--sleep 0.5] [--batch-size 200] [--pause 10]
+                                     [--watchdog-sec 480] [--force-today] [--limit 100]
 
 原理：
 - 遍历 daily_kline 中所有有数据的股票，对每只调用 fetch_stock(use_db=True)：
@@ -14,7 +14,8 @@
 - 非交易日自动跳过：源无新增数据返回空，按成功处理，不记失败。
 - 失败不中断：单只失败记录到失败清单，继续下一只，重跑自动重试。
 - 看门狗（--watchdog-sec）：单只拉取超时强制退出进程（code=86），
-  配合 _daily_sync_kline_supervisor.py 自动重启续跑，防止整夜零进度。
+  配合 daily_sync_kline_supervisor.py 自动重启续跑，防止整夜零进度。
+- 日志与进度文件统一写入项目根目录 logs/。
 """
 import argparse
 import io
@@ -24,14 +25,20 @@ import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
 from data.fetcher import DataFetcher
 
-LOG_FILE = "_daily_sync_kline.log"
-FAILED_FILE = "_daily_sync_failed.json"
-PROGRESS_FILE = "_daily_sync_progress.json"
+LOG_DIR = ROOT / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+LOG_FILE = str(LOG_DIR / "_daily_sync_kline.log")
+FAILED_FILE = str(LOG_DIR / "_daily_sync_failed.json")
+PROGRESS_FILE = str(LOG_DIR / "_daily_sync_progress.json")
 
 fetcher = DataFetcher()  # 默认源（akshare/东财优先，自动回退）
 

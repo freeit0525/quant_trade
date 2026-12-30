@@ -7,8 +7,8 @@
 - 失败清单：读取 _backfill_failed.json（权威），并展示日志中最近的重试记录
 - 速率：自本监控启动以来的 (已完成增量 / 经过时间)，兼顾日志时间戳估算历史速率
 用法：
-- 实时监控：.venv\\Scripts\\python.exe _monitor_backfill.py [--interval 5] [--goal 5538]
-- 仅查看失败清单：.venv\\Scripts\\python.exe _monitor_backfill.py --failed-only
+- 实时监控：.venv\\Scripts\\python.exe scripts\\monitor_backfill.py [--interval 5] [--goal 5538]
+- 仅查看失败清单：.venv\\Scripts\\python.exe scripts\\monitor_backfill.py --failed-only
 """
 import argparse
 import io
@@ -17,12 +17,16 @@ import re
 import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-PROGRESS_FILE = "_backfill_progress.json"
-LOG_FILE = "_backfill_kline.log"
-FAILED_FILE = "_backfill_failed.json"
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+PROGRESS_FILE = str(ROOT / "logs" / "_backfill_progress.json")
+LOG_FILE = str(ROOT / "logs" / "_backfill_kline.log")
+FAILED_FILE = str(ROOT / "logs" / "_backfill_failed.json")
 
 LOG_OK_RE = re.compile(r"^\[\d{2}:\d{2}:\d{2}\] OK\s+(\S+)")
 LOG_FAIL_RE = re.compile(r"^\[\d{2}:\d{2}:\d{2}\] FAIL\s+(\S+)")

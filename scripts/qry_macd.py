@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """查若干股票最新 MACD 状态，确认多头/空头环境"""
 import io, sys
+from pathlib import Path
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from database.db import db_cursor
 
