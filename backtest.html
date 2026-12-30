@@ -772,7 +772,6 @@
     <div class="actions" style="margin-top:14px">
       <button onclick="runBacktest()">运行回测</button>
       <button class="secondary" onclick="resetStrategyParams()">恢复全部默认参数</button>
-      <button class="secondary" onclick="window.location.href='strategy.html'">策略管理 →</button>
     </div>
   </div>
 
@@ -3032,7 +3031,7 @@ const STRATEGY_DESC = {
 function updateStrategyDesc() {
   const s = document.getElementById('strategySelect').value;
   const el = document.getElementById('strategyDesc');
-  el.innerHTML = STRATEGY_DESC[s] || '<span style="color:#999;">该策略类型暂无内置描述，可在策略管理页补充描述。</span>';
+  el.innerHTML = STRATEGY_DESC[s] || '<span style="color:#999;">该策略类型暂无内置描述。</span>';
 }
 
 // ============ 参数辅助 ============
@@ -3297,7 +3296,7 @@ async function loadStrategyOptions() {
     const data = await res.json();
     const list = (data.data || []).filter(s => s.is_active !== false);
     if (list.length === 0) {
-      select.innerHTML = '<option value="">暂无已保存策略（请到策略管理页创建）</option>';
+      select.innerHTML = '<option value="">暂无已保存策略</option>';
       return;
     }
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

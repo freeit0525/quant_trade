@@ -607,6 +607,9 @@ class DataFetcher:
             ["date"]
             + [c for s in MACD_GROUPS for c in (f"macd_dif{s}", f"macd_dea{s}", f"macd_hist{s}")]
         )
+        # K线数不足某些组的慢线周期时，该组列只写入了 df（None）而未写入 all_close；
+        # 只按实际存在的列合并，避免 KeyError（新股/次新股数据极少时触发）
+        cols = [c for c in cols if c in all_close.columns]
         return self._align_dates(df, all_close).merge(
             all_close[cols], on="date", how="left", suffixes=("_old", "")
         )

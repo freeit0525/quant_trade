@@ -1,5 +1,5 @@
 // ============================================================
-// 买卖点预测评分引擎（共享，供 predict.html / predict-backtest.html 使用）
+// 买卖点预测评分引擎（共享，供 predict.html 使用）
 // 与 predict.html 中原内联逻辑保持一致；修改因子规则请同步此文件
 // ============================================================
 
@@ -594,7 +594,7 @@ function timingAdvice(S, L) {
 // 策略级总收益 +170%→+340%。超跌/超涨过滤与单纯调权重提升有限，提高门槛最有效。
 const BUY_TH = 35, SELL_TH = -35;
 // 双向独立判定：买入信号看买入权重评分(Sbuy)由低位跃升，卖出信号看卖出权重评分(Ssell)由高位回落
-// buyTh/sellTh 可自定义（默认取引擎调优阈值），predict-strategy.html 等页面可传入用户参数
+// buyTh/sellTh 可自定义（默认取引擎调优阈值），调用方可传入用户参数
 // opts 可选：{ marketStates: Map(date->state), marketCfg: {enabled,volMin,volMax} }
 //   传入 marketStates 后，买入信号默认启用大盘波动率过滤（DEFAULT_MARKET_CFG，可用 marketCfg 覆盖；
 //   指数数据缺失日期视为通过）；卖出信号不过滤（高波动/弱势市卖出信号更需保留）。
